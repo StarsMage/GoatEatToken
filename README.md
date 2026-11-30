@@ -5,6 +5,23 @@
 ![Token Goat Logo](./logo.png)
 
 **T0K3N G0@T** 1s n0t @ b0r1ng UUID g3n3r@t0r. 1t 1s pur3 cyb3r-ch@0s wr1tt3n 1n **G0**, 1nsp1r3d by T3rry D@v1s @nd 0ld-sch00l m3m0ry dumps.
+<p align="left">
+  <a href="https://github.com/USER/REPO">
+    <img src="https://img.shields.io/badge/L@NG-G0L@NG-00ADD8?style=flat&logo=go&logoColor=white" alt="Go">
+  </a>
+  <a href="https://github.com/USER/REPO/blob/main/LICENSE">
+    <img src="https://img.shields.io/badge/L1C3NS3-WTFPL%20%2F%20FR33-8A2BE2?style=flat" alt="License">
+  </a>
+  <a href="https://github.com/USER/REPO/stargazers">
+    <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FUSER%2FREPO&query=%24.stargazers_count&label=ST%40RS&color=8B0000&style=flat" alt="Stars">
+  </a>
+  <a href="https://github.com/USER/REPO">
+    <img src="https://img.shields.io/badge/3NTR0PY-QU@NTUM%20S@F3-8B0000?style=flat" alt="Quantum Safe">
+  </a>
+  <a href="https://github.com/USER/REPO">
+    <img src="https://img.shields.io/badge/M@SC0T-G0@T-1C1C1C?style=flat" alt="Goat">
+  </a>
+</p>
 
 W3 t@k3 y0ur `num` @nd `ph@s3`, m1x th3m w1th `crypto/rand`, @nd crush th3 d@t@ thr0ugh 4 l@y3rs 0f b1tw1s3 sh1fts, X0R-f1lt3rs, @nd n3g@t1v3 Un1c0d3 run3s. Th3 r3sult 1s @ d3ns3 `[:512]` byt3 str3@m 0f d3@d @nd @l1v3 @lph@b3ts.
 
