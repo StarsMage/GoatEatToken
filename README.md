@@ -20,7 +20,22 @@
   </a>
 </p>
 
-W3 t@k3 y0ur `num` @nd `ph@s3`, m1x th3m w1th `crypto/rand`, @nd crush th3 d@t@ thr0ugh 4 l@y3rs 0f b1tw1s3 sh1fts, X0R-f1lt3rs, @nd n3g@t1v3 Un1c0d3 run3s. Th3 r3sult 1s @ d3ns3 `[:512]` byt3 str3@m 0f d3@d @nd @l1v3 @lph@b3ts.
+<p align="left">
+  <a href="https://github.com/USER/REPO">
+    <img src="https://img.shields.io/badge/L@NG-G0L@NG-00ADD8?style=flat&logo=go&logoColor=white" alt="Go">
+  </a>
+  <a href="https://github.com/USER/REPO/blob/main/LICENSE">
+    <img src="https://img.shields.io/badge/L1C3NS3-WTFPL%20%2F%20FR33-8A2BE2?style=flat" alt="License">
+  </a>
+  <a href="https://github.com/USER/REPO">
+    <img src="https://img.shields.io/badge/3NTR0PY-QU@NTUM%20S@F3-8B0000?style=flat" alt="Quantum Safe">
+  </a>
+  <a href="https://github.com/USER/REPO">
+    <img src="https://img.shields.io/badge/M@SC0T-G0@T-1C1C1C?style=flat" alt="Goat">
+  </a>
+</p>
+
+W3 t@k3 y0ur `num` @nd `ph@s3`, m1x th3m w1th `crypto/rand`, @nd crush th3 d@t@ thr0ugh 4 l@y3rs 0f b1tw1s3 sh1fts, X0R-f1lt3rs, @nd n3g@t1v3 Un1c0d3 run3s.
 
 ## P1p3l1n3
 
@@ -34,8 +49,17 @@ W3 t@k3 y0ur `num` @nd `ph@s3`, m1x th3m w1th `crypto/rand`, @nd crush th3 d@t@ 
 ```bash
 git clone https://github.com/StarsMage/GoatEatToken.git
 cd GoatEatToken
-go run goat.go
+go run goat.go -n 1928441959128 -p will_die_will_right
 ```
+
+### Fl@gs:
+
+- `-n` — input number (`int`)
+- `-p` — input phase/word (`string`)
+- `-l` — output byte length (default `512`)
+- `-safe` — wrap raw entropy in `Base64` + `SHA-1` hex digest
+- `-path` — save binary dump as `goat++<timestamp>.bin`
+- `-killsadgoat` — suppress the Braille goat banner (for scripts & pipes)
 
 ### 3x@mpl3:
 

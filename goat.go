@@ -2,8 +2,15 @@ package main
 
 import (
 	"crypto/rand"
+	"crypto/sha1"
+	"encoding/base64"
+	"encoding/hex"
+	"flag"
 	"fmt"
 	"math/big"
+	"os"
+	"path/filepath"
+	"time"
 	"unicode"
 )
 
@@ -119,11 +126,52 @@ func lebumu(runeSlice []rune) []rune {
 	return unx
 }
 
+func safe(x string) string {
+	b64 := base64.StdEncoding.EncodeToString([]byte(x))
+
+	sha1Sum := sha1.Sum([]byte(b64))
+
+	return hex.EncodeToString(sha1Sum[:])
+}
+
+func save(p, s string) {
+	// _ = os.WriteFile(p, []byte(s), 0600)
+	file, err := os.Create(p)
+	if err != nil {
+		fmt.Println(err)
+	}
+	defer file.Close()
+	file.Write([]byte(s))
+}
+
 func main() {
-	fmt.Printf("\033[38;5;124m%s\033[0m\n", asc)
-	var a int
-	var b string
-	fmt.Print("num phase ")
-	fmt.Scan(&a, &b)
-	fmt.Println(abstruct(a, b)[:512])
+	killGoat := flag.Bool("killsadgoat", false, "you want kill sad goat?")
+	num := flag.Int("n", 0, "num")
+	phase := flag.String("p", "", "phase")
+	lo := flag.Int("l", 512, "length output")
+	base64AndSha1 := flag.Bool("safe", false, "safe output, kill raw byte")
+	path := flag.String("path", "", "path. /home/goat or c:\\goat")
+	flag.Parse()
+	if !*killGoat {
+		os.Stdout.WriteString(fmt.Sprintf("\033[38;5;124m%s\033[0m\n", asc))
+	}
+	if *num == 0 || *phase == "" {
+		fmt.Println("die")
+		return
+	}
+	r := abstruct(*num, *phase)
+	if *lo < 1 || *lo > len(r) {
+		*lo = 512
+	}
+	t := r[:*lo]
+	if *base64AndSha1 {
+		t = safe(t)
+	}
+	os.Stdout.WriteString(t)
+	if *path != "" {
+		controlPath := filepath.Clean(*path)
+		pathFull := filepath.Join(controlPath, fmt.Sprintf("goat++%s.bin", time.Now().Format("2006-01-02_15-04-05")))
+		_ = os.MkdirAll(controlPath, 0600)
+		save(pathFull, t)
+	}
 }
