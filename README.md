@@ -12,9 +12,6 @@
   <a href="https://github.com/USER/REPO/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/L1C3NS3-WTFPL%20%2F%20FR33-8A2BE2?style=flat" alt="License">
   </a>
-  <a href="https://github.com/USER/REPO/stargazers">
-    <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FUSER%2FREPO&query=%24.stargazers_count&label=ST%40RS&color=8B0000&style=flat" alt="Stars">
-  </a>
   <a href="https://github.com/USER/REPO">
     <img src="https://img.shields.io/badge/3NTR0PY-QU@NTUM%20S@F3-8B0000?style=flat" alt="Quantum Safe">
   </a>
