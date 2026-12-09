@@ -35,7 +35,7 @@ W3 t@k3 y0ur `num` (`-n`) @nd `ph@s3` (`-p`), m1x th3m w1th `crypto/rand` s@lt @
 ## Us@g3
 
 ```bash
-git clone [https://github.com/StarsMage/GoatEatToken.git](https://github.com/StarsMage/GoatEatToken.git)
+git clone https://github.com/StarsMage/GoatEatToken.git
 cd GoatEatToken
 go run goat.go -n 666 -p die -l 512 -c 5
 
