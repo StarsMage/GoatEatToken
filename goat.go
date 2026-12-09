@@ -2,7 +2,7 @@ package main
 
 import (
 	"crypto/rand"
-	"crypto/sha1"
+	"crypto/sha512"
 	"encoding/base64"
 	"encoding/hex"
 	"flag"
@@ -10,36 +10,43 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 	"unicode"
 )
 
 const asc = `
-⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢻
-⡄⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠿⣛⣛⣋⡉⠉⢉⣉⣛⣛⡛⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⠁⣾
-⣿⣄⠐⢨⡉⠉⠉⠉⠉⡉⠛⠻⠿⠿⢛⣭⣴⣾⣿⣿⣿⣿⣥⡐⣠⣽⣿⣿⣿⣿⣶⣦⣍⠛⠟⢋⣩⠍⠉⢉⠉⠀⢠⡖⢋⣼⣿
-⣿⣿⣷⣄⣁⠀⠀⠓⠀⠁⢰⡆⠰⣶⣝⠻⠿⠿⣛⣫⣭⣵⣶⣶⣶⣶⣮⣭⣿⣛⠿⢟⣥⣶⠆⠘⠢⠀⠀⠈⣀⣀⣤⣶⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣷⠆⣠⣤⣀⠀⠛⢿⠇⣀⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⣁⠸⡏⠉⠀⣠⣴⣶⣌⢻⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⡟⢡⣾⣿⣿⢟⡁⠀⠀⠐⣿⣷⡘⢿⣿⣿⣿⣿⣿⣿⣿⡿⢋⣾⡿⠀⠀⠐⡃⣬⡻⣿⡿⢧⠙⢿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⠏⠠⠠⠀⠿⣱⣿⣿⡌⣧⠀⠈⢿⡇⠀⠉⠛⠻⠿⠛⡛⠉⠀⢸⡿⠁⠀⣴⡿⢱⣿⣿⣎⠛⡀⣀⡈⢿⣿⣿⣿⣿
-⣿⣿⣿⣿⠏⣴⣿⣧⠞⣼⣿⣿⣿⣷⡸⡆⠀⠀⢁⠀⠄⠩⣤⣶⣾⠟⣰⠀⢀⠀⠀⢰⣿⢃⣿⣿⣿⣿⣧⡹⣿⣿⡆⢻⣿⣿⣿
-⣿⣿⣿⡏⣸⣿⣿⠏⣼⣿⣿⠿⠿⠿⠃⡀⠀⢰⢏⣴⣶⡄⣌⠛⣡⢠⣿⣷⡜⢧⠀⢀⣉⢘⣛⣻⠿⠿⣿⣷⡹⣿⣿⡌⣿⣿⣿
-⣿⣿⣿⢠⣿⣿⡟⠘⠋⠵⠖⡫⠟⣡⡾⠁⢀⡆⠈⣴⣿⠇⢡⣶⡆⠘⢿⣯⡼⡞⡆⠀⠹⣷⣝⠫⠙⠓⠂⠉⠃⠻⣿⣷⠸⣿⣿
-⣿⣿⡇⣼⣿⣧⢀⡀⠀⠀⠀⠤⠌⠉⠀⢠⠊⣇⠀⡟⢁⣚⡀⢛⠃⣉⣀⢉⡅⢠⠇⡆⠀⠀⠁⠐⡒⠂⠀⣀⣤⣰⣿⣿⡆⣿⣿
-⣿⣿⡇⣿⣿⣿⢸⣿⣷⣦⣄⣀⠀⠀⠀⠸⠇⠘⠀⠙⢿⣿⠧⠈⣸⣿⣻⠟⠁⠀⠐⠣⠀⠀⢀⣀⣤⣶⣿⣿⣿⡇⣿⣿⡇⢹⣿
-⣿⣿⡇⣿⣿⣿⢸⣿⣿⣿⣿⠿⣃⣴⡆⠀⠀⠀⢀⠀⠀⠘⢋⣤⣿⡋⠀⡀⢠⠀⠀⠀⠀⣿⣦⣍⡛⢿⣿⣿⣿⡇⢿⣿⡇⢸⣿
-⣿⣿⡇⠿⠈⠁⠸⣿⠟⣋⣴⣾⣿⣿⠀⠀⢤⠀⢸⡄⢀⡠⣾⣿⣿⡇⣀⠃⢼⠀⠀⠀⢀⠸⠿⠿⠿⠶⠬⠙⠿⠇⠀⠀⠃⣾⣿
-⣿⣿⣇⢰⣦⣾⡆⣴⣶⣶⣶⣶⣶⣦⡀⠀⠺⣿⡀⢀⣙⣿⣾⣿⡏⢼⣏⣅⠀⣰⡿⠂⠀⢠⣶⣶⣶⣿⣷⣾⡷⢸⣷⣸⠃⣿⣿
-⣿⣿⣿⡌⣿⣿⣿⡘⣿⣿⣿⣿⣿⣿⣷⡀⠀⠈⠳⣘⢿⡍⣻⣿⣿⡋⣼⡟⡴⠋⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⢇⣿⣿⡟⣸⣿⣿
-⣿⣿⣿⣷⡘⣿⣿⣷⡙⣿⣿⣿⣿⣿⣿⣷⣄⠀⠀⠘⣯⣇⢻⡟⣿⡇⣿⡟⠀⠠⢀⣴⣿⣿⣿⣿⣿⣿⣿⢏⣾⣿⡿⢠⣿⣿⣿
-⣿⣿⣿⣿⣷⡘⣿⣿⣿⣜⢿⣿⣿⣿⣿⣿⣿⣷⣤⡀⢸⡏⣾⣇⣻⡇⣿⠁⣠⣶⣿⣿⣿⣿⣿⣿⣿⡿⣣⣾⣿⡿⢡⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣷⡘⢿⣿⣿⣦⡻⣿⣿⣿⣿⣿⣿⣿⡗⢈⠣⣿⣿⣿⣧⠹⡄⣿⣿⣿⣿⣿⣿⣿⣿⢋⣴⣿⣿⠟⣱⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣮⡻⣿⣿⣿⣮⣙⠿⣿⣿⣿⣿⣷⠈⠀⠙⠛⠛⠁⠀⡁⣿⣿⣿⣿⣿⠿⣋⣴⣿⣿⡿⢋⣼⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣷⣮⡻⢿⡇⠉⠀⢮⣽⣛⠿⢿⣎⠶⣄⠰⠆⣤⠞⣰⡿⠿⣛⣫⡅⢘⠹⣿⡿⢋⣴⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣌⡂⢾⣿⣿⣿⣿⣷⣶⣦⠀⣀⡀⡀⣲⣶⣿⣿⣿⣿⣶⠄⢐⣤⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣮⣍⣛⠿⠿⢿⣿⣷⠂⢠⠃⣿⠿⠿⠟⣛⣭⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⡄⢰⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⢰⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣼
+⠀⢿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⠴⠶⠖⠒⠛⣿⣽⡟⠛⠓⠒⠶⠶⢤⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⠴⣯⠏
+⠀⠀⢿⣯⣿⠷⣶⣤⡴⣶⣶⣤⠤⠤⣤⣄⡀⠀⣀⡤⠶⠛⠉⠀⠀⠀⠀⠀⠀⠴⠿⣼⠿⠦⠀⠀⠀⠀⠀⠀⠉⠛⠲⢦⣄⣀⣤⣴⠒⣻⣿⣿⢻⣿⣿⣿⠋⣩⣴⠋⠀
+⠀⠀⠀⠙⠿⣦⣼⣟⢷⣷⢹⣿⣌⣿⡟⢺⣿⠛⠻⣄⠀⠀⠀⢠⢀⣠⣤⠤⠖⠒⠒⠛⠒⠒⠒⠦⠤⣤⣀⠀⠀⢀⣤⠖⠛⢿⣇⠐⡾⣷⣿⡟⢚⣿⣷⣿⠶⠋⠁⠀⠀
+⠀⠀⠀⠀⠀⠈⠙⠛⠛⠻⠾⢿⣾⣮⣗⣸⣿⣆⠄⠀⠙⣦⡖⡻⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢉⣷⡟⠀⡀⢨⣽⣿⣽⣶⢿⡿⠛⠛⠉⠁⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⠛⠉⠙⠻⢿⣷⣶⡂⣸⡟⠓⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠞⠛⣧⣄⣿⣾⣿⡋⠉⠀⠀⠙⢦⡀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠟⠁⠀⠀⠀⣠⠾⣿⣿⣿⣿⡁⠀⠈⢳⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⠋⠀⠀⣿⣿⣿⣫⣶⠟⢦⡀⠀⠀⣀⠹⣆⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⢀⡼⢿⡷⣾⠀⢀⡞⠁⠀⠹⡄⢻⣿⣿⡆⠀⠘⣿⣦⣤⣀⣀⠀⠀⣀⣀⣤⣶⣿⡯⠀⢀⣾⣿⡿⠋⢀⡞⠀⠀⠙⢆⣀⣿⣻⣯⣷⡀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢀⡾⡷⠛⢳⡞⣻⠋⠀⠀⠀⠀⢳⡀⢻⣿⣿⣦⣠⣿⡯⣷⡉⣽⠿⠿⠟⠉⣹⡯⣿⣷⣤⣾⣿⣿⠁⠀⣼⠃⠀⠀⠀⠈⠻⡍⠏⠁⠉⢷⡀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢀⡾⠁⠀⠄⠈⡱⠁⠀⠀⠀⠀⠀⠈⢷⠈⣿⣿⣿⠟⣿⣇⡝⣮⡈⠀⠀⠀⣴⡟⠀⢿⡟⢿⣻⣿⣇⠀⣰⠇⠀⠀⠀⠀⠀⠀⠙⡄⠀⠀⠀⢿⡀⠀⠀⠀
+⠀⠀⠀⠀⠀⣼⠇⠀⠀⠀⡼⠃⠀⠀⠀⣀⣀⣠⣤⣼⠿⣿⢿⠃⣰⠋⠈⠁⢻⡙⢶⣴⠟⣹⠃⠀⠀⠱⡄⢹⣿⣟⠲⢿⠤⠤⣤⣤⣀⡀⠀⠀⠸⡆⠀⠀⠈⣧⠀⠀⠀
+⠀⠀⠀⠀⢠⡏⠀⠀⠀⣰⣃⣤⠖⠋⣉⡡⢆⣠⠟⠁⣼⣿⡿⢸⣇⠶⠊⠀⢸⣷⠛⠉⢳⣿⠀⠀⠐⢶⠹⡌⣿⡿⣆⠈⠱⢦⡐⠦⣄⣉⣙⣶⣄⣹⡀⠀⠀⢸⡇⠀⠀
+⠀⠀⠀⠀⣾⠀⠀⢰⣶⣿⣿⣿⡿⢿⣥⣶⣟⣁⣠⣞⣽⠟⡇⢸⣿⡀⣀⡴⠋⢹⡄⠀⣸⣉⣻⣦⣄⣸⣰⡇⣿⢹⣮⣷⣤⣤⣿⠿⠞⣛⣿⣿⣿⣿⡿⠂⠀⠀⢿⠀⠀
+⠀⠀⠀⠀⡟⠀⡄⠀⢹⠋⠳⢿⣿⣷⡶⠦⢭⣽⣾⣿⡟⠰⢷⣘⣿⠁⠿⠋⠉⠙⣿⠉⡿⠉⠉⠉⠏⢩⣿⢠⣟⣐⣿⣿⢷⣾⣷⣒⣩⣿⠿⠟⠉⠀⢱⠀⠀⠀⢸⠀⠀
+⠀⠀⠀⢠⡇⠀⠈⠆⢸⠀⠀⠀⠈⠙⡻⠿⢿⣿⣿⣿⡟⣠⣾⣳⣽⣷⣦⢠⠄⣖⢹⣿⠃⠃⠠⠂⣰⣿⣿⢿⣧⣄⣻⣿⣿⣛⠟⠛⠋⠀⠀⠀⠀⠀⢸⡄⠀⠀⢸⡇⠀
+⠀⠀⠀⢸⡇⠀⠀⠁⣸⠀⠀⠀⠀⠀⠄⢀⣸⠿⠋⢻⣿⣿⣿⣿⡽⣽⣾⣿⣦⣬⠞⠏⠀⢤⣼⣿⣿⣿⢱⣿⣿⣿⣿⡆⠈⠙⠲⣤⡀⠀⠀⠀⠀⠀⢸⡇⠀⠀⢸⡇⠀
+⠀⠀⠀⠀⡇⢰⣄⣤⣾⠀⠀⠀⢀⣠⠾⡋⠁⠀⢀⣾⣿⢿⣿⣾⣇⢹⡏⣻⣿⠞⠀⠀⠀⠰⣿⣏⣸⡇⣾⣿⣿⣿⣿⣿⠀⠀⠀⠀⠙⠳⢦⣀⠀⠀⢸⢳⣦⡞⢸⡇⠀
+⠀⠀⠀⠀⣷⡼⣯⡽⢿⣆⣤⣞⣋⣀⣀⣀⣀⣀⣸⣿⣿⣧⠬⠹⣯⣬⣿⠉⠹⣄⠀⠀⠀⣰⠏⠉⣿⢤⣿⠟⠲⣾⣿⣻⣧⣤⣤⣤⡤⠤⠤⠽⠿⢦⡼⠛⣷⠛⢿⠀⠀
+⠀⠀⠀⠀⢻⡄⠘⠃⠀⢿⠀⠀⠀⠀⠀⠀⠀⠀⠘⢿⣿⣷⣄⠀⢻⣿⠏⢦⠀⠈⠐⠀⠸⡁⠀⡟⠙⣿⠟⠀⣠⣾⣿⣾⠃⠀⠀⠀⠀⠀⠀⠀⠀⢠⡇⠀⠙⢀⡿⠀⠀
+⠀⠀⠀⠀⠘⣇⠀⠀⠀⠈⡇⠀⠀⠀⠀⠈⠀⠀⠀⠈⢿⣿⣿⣷⣄⠿⣄⠈⢿⡆⠀⠀⠀⢴⡿⠀⣠⠟⣠⣾⣿⢿⡽⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⡞⠀⠀⠀⣸⠇⠀⠀
+⠀⠀⠀⠀⠀⢹⡆⠀⠀⠀⠘⣆⠀⠀⠀⠀⠄⠀⠀⠀⠈⢿⣿⣿⢿⣶⡈⢦⢸⡇⠀⢠⠀⢸⡇⠐⢁⣼⣿⢿⣯⡟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⡼⠁⠀⠀⢠⡏⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢻⡄⠀⠀⠀⠙⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢶⣿⣿⣳⠀⠀⡇⠀⣼⠀⢸⡇⠀⣜⣿⣹⠶⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡼⠁⠀⠀⢀⡿⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⢻⡄⠀⠀⠘⠈⢣⡀⠀⠐⠀⠀⠀⠀⠀⠀⠀⠈⠙⣯⡃⢸⡇⠀⢹⠂⠈⡇⠀⣿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠞⠀⠀⠀⢠⡞⠁⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠹⣆⠀⡐⠀⠀⠙⢦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣽⠷⣼⠃⠀⠀⠀⠀⢷⡰⢹⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠔⠁⠀⠀⠀⣠⠟⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢷⣄⠀⠀⠀⠀⠙⢦⣀⠀⠀⠀⠀⠀⠀⠀⢿⣴⣿⣦⣀⣠⣀⣤⣿⣧⢾⠆⠀⠀⠀⠀⠀⠀⠀⣠⠶⠃⠀⠀⠀⢀⡼⠋⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀⠀⠀⠘⣆⣉⣷⢦⣀⠀⠀⠀⠀⢸⡜⠿⣷⣿⣿⠿⣽⡿⠛⡞⠀⠀⠀⠀⢀⣠⣴⢊⣁⠀⠀⠀⢀⣴⠟⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠦⣄⣠⢿⣩⡷⡄⠈⠙⠓⠤⢤⣀⣙⣦⣈⣻⣦⣾⣁⣠⣞⣁⣀⠤⠴⠚⠋⣀⣿⣻⣧⡀⣀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠑⠦⣟⡀⠀⠀⠀⠀⠀⠀⠀⠉⠉⢿⡿⠷⣿⢿⡯⠉⠉⠀⠀⠀⠀⠀⠉⠉⣿⡾⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠓⠶⣄⣀⡀⠀⠀⠀⠀⠀⠙⣶⡿⢸⠇⠀⠀⠀⠀⣀⣠⠴⠞⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠛⠒⠒⠲⢾⣟⡥⠿⠒⠒⠛⠛⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣄⣀⣀⡀⠀⠀⠀⠀⠀⠀⠀
 `
 
 func abstruct(x int, y string) string {
@@ -55,10 +62,17 @@ func abstruct(x int, y string) string {
 			uta = append(uta, '-')
 			uta = append(uta, '\\')
 			uta = append(uta, '1')
+			uta = append(uta, '-')
+			uta = append(uta, '+')
+			uta = append(uta, '+')
+			uta = append(uta, '>')
 		}
 		uta = append(uta, '|')
 		uta = append(uta, '>')
 		uta = append(uta, '1')
+		uta = append(uta, '}')
+		uta = append(uta, '}')
+		uta = append(uta, '{')
 		if int(v)%2 != 0 {
 			uta = append(uta, '[')
 			uta = append(uta, '<')
@@ -87,7 +101,9 @@ func abstruct(x int, y string) string {
 	cups := sound(utaAbs)
 	subUp := xorimori(cups)
 	leftus := lebumu(subUp)
-	return string(leftus)
+	rivaNew := rikativa(leftus)
+	oer := omekatusRipagus(rivaNew)
+	return string(oer)
 }
 
 func sound(runeSlice []rune) []rune {
@@ -126,22 +142,52 @@ func lebumu(runeSlice []rune) []rune {
 	return unx
 }
 
+func rikativa(runeSlice []rune) []rune {
+	unx := make([]rune, 0)
+	for _, v := range runeSlice {
+		randNum, _ := rand.Int(rand.Reader, big.NewInt(100))
+		afus := int(randNum.Int64())
+		unx = append(unx, '\\'+'-'-rune(afus)+'/'+'-'+'g'+'o'+'a'+'t')
+		unx = append(unx, v<<rune(afus)|'_')
+		unx = append(unx, rune(afus)>>'+'|v)
+	}
+
+	return unx
+}
+
+func omekatusRipagus(runeSlice []rune) []rune {
+	unx := make([]rune, 0)
+	for _, v := range runeSlice {
+		randNum, _ := rand.Int(rand.Reader, big.NewInt(100))
+		afus := int(randNum.Int64())
+		unx = append(unx, '\\'+'+'-'('+'{'+rune(afus))
+		unx = append(unx, v<<rune(afus)|'_'|'a'|'g'|v>>rune(afus))
+	}
+
+	return unx
+}
+
 func safe(x string) string {
 	b64 := base64.StdEncoding.EncodeToString([]byte(x))
 
-	sha1Sum := sha1.Sum([]byte(b64))
+	sha1Sum := sha512.Sum512([]byte(b64))
 
 	return hex.EncodeToString(sha1Sum[:])
 }
 
-func save(p, s string) {
+func save(p string, s []string, goat bool) {
 	// _ = os.WriteFile(p, []byte(s), 0600)
 	file, err := os.Create(p)
 	if err != nil {
 		fmt.Println(err)
 	}
 	defer file.Close()
-	file.Write([]byte(s))
+	if !goat {
+		file.Write([]byte(asc))
+	}
+	for i, v := range s {
+		file.Write([]byte(fmt.Sprintf("%d.%s\n", i+1, v)))
+	}
 }
 
 func main() {
@@ -151,6 +197,7 @@ func main() {
 	lo := flag.Int("l", 512, "length output")
 	base64AndSha1 := flag.Bool("safe", false, "safe output, kill raw byte")
 	path := flag.String("path", "", "path. /home/goat or c:\\goat")
+	count := flag.Int("c", 1, "count")
 	flag.Parse()
 	if !*killGoat {
 		os.Stdout.WriteString(fmt.Sprintf("\033[38;5;124m%s\033[0m\n", asc))
@@ -159,19 +206,35 @@ func main() {
 		fmt.Println("die")
 		return
 	}
-	r := abstruct(*num, *phase)
-	if *lo < 1 || *lo > len(r) {
-		*lo = 512
+	answers := make([]string, *count)
+	var wg sync.WaitGroup
+	for i := 0; i < *count; i++ {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			answers[idx] = abstruct(*num, *phase)
+		}(i)
 	}
-	t := r[:*lo]
+	wg.Wait()
+	// r := abstruct(*num, *phase)
+	if *lo < 1 || *lo > len(answers[0]) {
+		*lo = 128
+	}
 	if *base64AndSha1 {
-		t = safe(t)
+		for i := 0; i < *count; i++ {
+			answers[i] = safe(answers[i][:*lo])
+		}
 	}
-	os.Stdout.WriteString(t)
+	if *lo < 1 || *lo > len(answers[0]) {
+		*lo = len(answers[0])
+	}
+	for i, v := range answers {
+		fmt.Printf("%d. %s\n", i+1, v[:*lo])
+	}
 	if *path != "" {
 		controlPath := filepath.Clean(*path)
 		pathFull := filepath.Join(controlPath, fmt.Sprintf("goat++%s.bin", time.Now().Format("2006-01-02_15-04-05")))
 		_ = os.MkdirAll(controlPath, 0600)
-		save(pathFull, t)
+		save(pathFull, answers, *killGoat)
 	}
 }
