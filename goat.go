@@ -104,7 +104,8 @@ func abstruct(x int, y string) string {
 	rivaNew := rikativa(leftus)
 	oer := omekatusRipagus(rivaNew)
 	trx := traxInx(oer)
-	return string(trx)
+	dsxk := disixKills(trx)
+	return string(dsxk)
 }
 
 func sound(runeSlice []rune) []rune {
@@ -176,6 +177,19 @@ func traxInx(runeSlice []rune) []rune {
 		unx = append(unx, v<<afus+'.'+v)
 		unx = append(unx, v|rune(afus))
 		unx = append(unx, v|'-'&rune(afus))
+	}
+
+	return unx
+}
+
+func disixKills(runeSlice []rune) []rune {
+	unx := make([]rune, 0)
+	for _, v := range runeSlice {
+		randNum, _ := rand.Int(rand.Reader, big.NewInt(90110))
+		afus := int(randNum.Int64())
+		unx = append(unx, v|rune(afus)|v&666)
+		unx = append(unx, v>>rune(afus))
+		unx = append(unx, v|'-'&rune(afus)|'/'&^rune(afus))
 	}
 
 	return unx
