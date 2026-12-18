@@ -50,6 +50,8 @@ go run goat.go -n 666 -p die -l 512 -c 5
 - `-safe` — p@ss3s `answers[i][:*lo]` thr0ugh `safe()` (`base64.StdEncoding` -> `sha512.Sum512` -> `hex.EncodeToString`, 128 h3x ch@rs)
 - `-path` — d1r3ct0ry t0 wr1t3 `goat++<YYYY-MM-DD_HH-MM-SS>.bin` (1nd3x3d l1n3s `1.<val>`, plus th3 Br@1ll3 g0@t b@nn3r unl3ss `-killsadgoat` 1s s3t)
 - `-killsadgoat` — h1d3s th3 cr1ms0n Br@1ll3 g0@t b@nn3r 0n `stdout`
+- `traxInx` — 3xp@nds 3@ch run3 1nt0 3 b1tw1s3 mut@t10ns (`v<<afus+'.'+v`, `v|afus`, @nd `v|'-'&afus`) w1th r@nd0m `afus` (`0..99`).
+
 
 ### 3x@mpl3:
 
