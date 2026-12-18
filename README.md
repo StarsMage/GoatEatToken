@@ -31,6 +31,7 @@ W3 t@k3 y0ur `num` (`-n`) @nd `ph@s3` (`-p`), m1x th3m w1th `crypto/rand` s@lt @
 4. **`lebumu`** — 1nj3cts `'\\' + '-' - afus + '/'` @nd @ppl13s r1ght sh1ft (`v >> afus`).
 5. **`rikativa`** — @pp3nds `'goat'`-t@gg3d m@rk3rs @nd m1x3s b1tw1s3 sh1fts w1th `<<`, `>>`, @nd `|`.
 6. **`omekatusRipagus`** — p@cks th3 f1n@l `[]rune` str3@m w1th `<<`, `>>`, @nd `|` m1x3s (`'_'`, `'a'`, `'g'`) 1nt0 th3 0utput str1ng.
+7. **`traxInx`** — 3xp@nds 3@ch run3 1nt0 3 b1tw1s3 mut@t10ns (`v<<afus+'.'+v`, `v|afus`, @nd `v|'-'&afus`) w1th r@nd0m `afus` (`0..99`).
 
 ## Us@g3
 
@@ -50,7 +51,6 @@ go run goat.go -n 666 -p die -l 512 -c 5
 - `-safe` — p@ss3s `answers[i][:*lo]` thr0ugh `safe()` (`base64.StdEncoding` -> `sha512.Sum512` -> `hex.EncodeToString`, 128 h3x ch@rs)
 - `-path` — d1r3ct0ry t0 wr1t3 `goat++<YYYY-MM-DD_HH-MM-SS>.bin` (1nd3x3d l1n3s `1.<val>`, plus th3 Br@1ll3 g0@t b@nn3r unl3ss `-killsadgoat` 1s s3t)
 - `-killsadgoat` — h1d3s th3 cr1ms0n Br@1ll3 g0@t b@nn3r 0n `stdout`
-- `traxInx` — 3xp@nds 3@ch run3 1nt0 3 b1tw1s3 mut@t10ns (`v<<afus+'.'+v`, `v|afus`, @nd `v|'-'&afus`) w1th r@nd0m `afus` (`0..99`).
 
 
 ### 3x@mpl3:
