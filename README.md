@@ -32,6 +32,8 @@ W3 t@k3 y0ur `num` (`-n`) @nd `ph@s3` (`-p`), m1x th3m w1th `crypto/rand` s@lt @
 5. **`rikativa`** — @pp3nds `'goat'`-t@gg3d m@rk3rs @nd m1x3s b1tw1s3 sh1fts w1th `<<`, `>>`, @nd `|`.
 6. **`omekatusRipagus`** — p@cks th3 f1n@l `[]rune` str3@m w1th `<<`, `>>`, @nd `|` m1x3s (`'_'`, `'a'`, `'g'`) 1nt0 th3 0utput str1ng.
 7. **`traxInx`** — 3xp@nds 3@ch run3 1nt0 3 b1tw1s3 mut@t10ns (`v<<afus+'.'+v`, `v|afus`, @nd `v|'-'&afus`) w1th r@nd0m `afus` (`0..99`).
+8. **`disixKills`** — r0lls h1gh-r@ng3 `afus` (`0..90109`) @nd spl1ts 3@ch run3 1nt0 3 ch@0s v@r1@nts (`v|afus|v&666`, `v>>afus`, @nd `v|'-'&afus|'/'&^afus`).
+
 
 ## Us@g3
 
